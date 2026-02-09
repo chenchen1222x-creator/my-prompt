@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PromptGen UI Designer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+        // 确保在DOM加载完成后执行，避免tailwind未定义的错误
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: "#5046E5", // Indigo-600 equivalent from screenshot
+                            "primary-hover": "#4338CA",
+                            "background-light": "#F3F4F6",
+                            "background-dark": "#111827",
+                            "card-light": "#FFFFFF",
+                            "card-dark": "#1F2937",
+                            "border-light": "#E5E7EB",
+                            "border-dark": "#374151",
+                            "text-main-light": "#111827",
+                            "text-main-dark": "#F9FAFB",
+                            "text-sub-light": "#6B7280",
+                            "text-sub-dark": "#9CA3AF",
+                        },
+                        fontFamily: {
+                            display: ["'Noto Sans SC'", "sans-serif"],
+                            sans: ["'Noto Sans SC'", "sans-serif"],
+                        },
+                        borderRadius: {
+                            DEFAULT: "0.5rem",
+                            'xl': "0.75rem",
+                            '2xl': "1rem",
+                        },
+                    },
+                },
+            };
+        } else {
+            // 如果tailwind未加载，尝试在DOMContentLoaded后执行
+            document.addEventListener('DOMContentLoaded', function() {
+                if (typeof tailwind !== 'undefined') {
+                    tailwind.config = {
+                        darkMode: "class",
+                        theme: {
+                            extend: {
+                                colors: {
+                                    primary: "#5046E5",
+                                    "primary-hover": "#4338CA",
+                                    "background-light": "#F3F4F6",
+                                    "background-dark": "#111827",
+                                    "card-light": "#FFFFFF",
+                                    "card-dark": "#1F2937",
+                                    "border-light": "#E5E7EB",
+                                    "border-dark": "#374151",
+                                    "text-main-light": "#111827",
+                                    "text-main-dark": "#F9FAFB",
+                                    "text-sub-light": "#6B7280",
+                                    "text-sub-dark": "#9CA3AF",
+                                },
+                                fontFamily: {
+                                    display: ["'Noto Sans SC'", "sans-serif"],
+                                    sans: ["'Noto Sans SC'", "sans-serif"],
+                                },
+                                borderRadius: {
+                                    DEFAULT: "0.5rem",
+                                    'xl': "0.75rem",
+                                    '2xl': "1rem",
+                                },
+                            },
+                        },
+                    };
+                }
+            });
+        }
+    </script>
+<style>input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #5046E5;
+            cursor: pointer;
+            margin-top: -6px; 
+            box-shadow: 0 0 0 2px white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #E5E7EB;
+            border-radius: 2px;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #4B5563;
+        }
+        .dark input[type=range]::-webkit-slider-thumb {
+            box-shadow: 0 0 0 2px #1F2937;
+        }.no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-sans text-text-main-light dark:text-text-main-dark transition-colors duration-200">
+<nav class="fixed top-0 left-0 right-0 z-50 bg-card-light dark:bg-card-dark border-b border-border-light dark:border-border-dark px-20 py-3 flex items-center shadow-sm">
+<div class="flex items-center gap-2 mr-8">
+<div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+<span class="material-icons-round text-xl">layers</span>
+</div>
+<span class="font-bold text-xl tracking-tight text-primary">PromptGen</span>
+</div>
+<div class="flex-1 max-w-md">
+<div class="relative" id="templateDropdown">
+<span class="material-icons-round absolute left-3 top-2.5 text-gray-400 text-sm">grid_view</span>
+<input id="templateInput" class="w-full bg-gray-50 dark:bg-gray-800 border border-border-light dark:border-border-dark rounded-lg py-2 pl-9 pr-10 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder-gray-400 cursor-pointer" placeholder="选择预设模版..." type="text" readonly/>
+<button id="dropdownBtn" class="absolute right-2 top-2 p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-400 transition-colors flex items-center justify-center">
+
+</button>
+<div id="dropdownMenu" class="absolute top-full left-0 right-0 mt-2 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg shadow-lg z-50 hidden max-h-80 overflow-y-auto">
+<div class="p-2 space-y-1" id="dropdownOptions"></div>
+</div>
+</div>
+</div>
+<div class="flex-1"></div>
+<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-icons-round">brightness_4</span>
+</button>
+</nav>
+<main class="w-full pt-20 pb-80 px-20 space-y-6">
+<div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark overflow-hidden">
+<div class="px-6 py-4 flex items-center justify-between border-b border-border-light dark:border-border-dark bg-gray-50/50 dark:bg-gray-800/50">
+<div class="flex items-center gap-3">
+<div class="w-1 h-5 bg-primary rounded-full"></div>
+<h2 class="font-bold text-lg">项目骨架</h2>
+</div>
+<span id="toggleProjectSkeleton" class="material-icons-round text-gray-400 cursor-pointer">keyboard_arrow_up</span>
+</div>
+<div id="projectSkeletonContent" class="p-6 space-y-6">
+<div>
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2 mb-2 w-full">
+<span class="material-icons-round text-primary text-sm">view_in_ar</span>
+<h3 class="font-medium text-sm">系统类型</h3>
+
+</div>
+</div>
+<input id="systemTypeInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-border-light dark:border-border-dark rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-primary outline-none" type="text" value="微信小程序"/>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-3">
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark">适用平台:</span>
+<div class="flex gap-2">
+<button id="platformWeb" class="px-3 py-1 text-xs rounded border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-sub-light dark:text-text-sub-dark flex items-center gap-1 transition-colors">
+<span class="material-icons-round text-sm">desktop_windows</span> Web
+                            </button>
+<button id="platformMobile" class="px-3 py-1 text-xs rounded border border-primary bg-indigo-50 dark:bg-indigo-900/30 text-primary flex items-center gap-1 transition-colors">
+<span class="material-icons-round text-sm">smartphone</span> Mobile
+                            </button>
+<button id="platformResponsive" class="px-3 py-1 text-xs rounded border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-sub-light dark:text-text-sub-dark flex items-center gap-1 transition-colors">
+<span class="material-icons-round text-sm">devices</span> 响应式
+                            </button>
+</div>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-icons-round text-primary text-sm">hub</span>
+<h3 class="font-medium text-sm">核心功能</h3>
+</div>
+
+</div>
+<div class="flex flex-wrap gap-2 mb-3" id="coreFeatures">
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="用户管理">用户管理</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="数据展示">数据展示</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="内容管理">内容管理</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="工单与运维">工单与运维</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="搜索与筛选">搜索与筛选</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="操作流程">操作流程</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="设置与配置">设置与配置</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors" data-feature="AI 辅助功能">AI 辅助功能</span>
+</div>
+<div class="relative">
+<textarea id="customFeatureInput" class="w-full bg-gray-50 dark:bg-gray-900 border border-border-light dark:border-border-dark rounded-lg py-2.5 pl-4 pr-10 text-sm focus:ring-1 focus:ring-primary outline-none overflow-hidden" placeholder="输入自定义功能 (回车添加)..." style="min-height: 42px; max-height: 120px; resize: none;" oninput="this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px';"></textarea>
+<input type="file" id="fileUpload" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" class="hidden"/>
+<button id="uploadBtn" class="absolute right-2 top-2 p-0.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-400" onclick="document.getElementById('fileUpload').click()">
+<span class="material-icons-round text-lg">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark overflow-hidden">
+<div class="px-6 py-4 flex items-center justify-between border-b border-border-light dark:border-border-dark bg-gray-50/50 dark:bg-gray-800/50">
+<div class="flex items-center gap-3">
+<div class="w-1 h-5 bg-primary rounded-full"></div>
+<h2 class="font-bold text-lg">视觉灵魂</h2>
+</div>
+<span id="toggleVisualSoul" class="material-icons-round text-gray-400 cursor-pointer">keyboard_arrow_up</span>
+</div>
+<div id="visualSoulContent" class="p-6 space-y-8">
+<div id="visualStyle">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-icons-round text-primary text-sm">filter_center_focus</span>
+<h3 class="font-medium text-sm">视觉风格</h3>
+</div>
+
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="玻璃拟态" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/玻璃拟态.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">玻璃拟态</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24 ring-2 ring-primary ring-offset-2 dark:ring-offset-gray-900">
+<img alt="现代极简" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/现代极简.png"/>
+<div class="absolute top-1 right-1 bg-primary text-white rounded-full p-0.5">
+<span class="material-icons-round text-xs block">check</span>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">现代极简</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="扁平化设计" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/扁平化设计.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">扁平化设计</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="高级感" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/高级感/奢华.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">高级感</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="半拟物/新拟物" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/新拟物.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">半拟物/新拟物</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="Material Design" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/Material Design.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">Material Design</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="毛玻璃效果" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/玻璃拟态.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">毛玻璃效果</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="科技感/未来感" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/赛博朋克/未来主义.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">科技感/未来感</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="工业风" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/工业风.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">工业风</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="数据可视化风格" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/数据可视化风格.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">数据可视化风格</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="数字孪生/三维空间" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/数字孪生/三维空间.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">数字孪生/三维空间</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="酸性设计" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/酸性设计.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">酸性设计</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="包豪斯风格" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/包豪斯风格.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">包豪斯风格</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="新丑风" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/新丑风.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">新丑风</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="本托盒布局" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/本托盒布局.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">本托盒布局</span>
+</div>
+</div>
+<div class="group relative rounded-lg overflow-hidden cursor-pointer h-24">
+<img alt="赛博朋克/未来主义" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="image/赛博朋克/未来主义.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-2">
+<span class="text-white text-xs font-medium">赛博朋克/未来主义</span>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark w-16">视觉密度</span>
+<span class="text-xs text-gray-400">稀疏</span>
+<div class="flex-1 relative">
+<input id="densitySlider" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" max="100" min="0" type="range" value="50"/>
+</div>
+<span class="text-xs text-gray-400">紧凑</span>
+<span id="densityValue" class="text-xs font-medium text-primary bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded">50%</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark w-16">装饰复杂</span>
+<span class="text-xs text-gray-400">功能优先</span>
+<div class="flex-1 relative">
+<input id="complexitySlider" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" max="100" min="0" type="range" value="30"/>
+</div>
+<span class="text-xs text-gray-400">视觉优先</span>
+<span id="complexityValue" class="text-xs font-medium text-primary bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded">30%</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark w-16">情绪调性</span>
+<span class="material-icons-round text-blue-300 text-sm">ac_unit</span>
+<div class="flex-1 relative">
+<input id="moodSlider" class="w-full h-1 bg-gradient-to-r from-blue-200 via-gray-200 to-orange-200 dark:from-blue-900 dark:via-gray-700 dark:to-orange-900 rounded-lg appearance-none cursor-pointer" max="100" min="0" type="range" value="60"/>
+</div>
+<span class="material-icons-round text-orange-400 text-sm">wb_sunny</span>
+<span id="moodValue" class="text-xs font-medium text-primary bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded">60%</span>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-icons-round text-primary text-sm">tune</span>
+<h3 class="font-medium text-sm">内容权重</h3>
+</div>
+
+</div>
+<div class="grid grid-cols-3 gap-3" id="contentWeightButtons">
+<button id="weightImage" class="flex flex-col items-center justify-center p-3 rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-all group">
+<span class="material-icons-round text-gray-400 group-hover:text-primary mb-1">image</span>
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark group-hover:text-primary">图片优先</span>
+</button>
+<button id="weightText" class="flex flex-col items-center justify-center p-3 rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-all group">
+<span class="material-icons-round text-gray-400 group-hover:text-primary mb-1">notes</span>
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark group-hover:text-primary">文字优先</span>
+</button>
+<button id="weightFunction" class="flex flex-col items-center justify-center p-3 rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-all group">
+<span class="material-icons-round text-gray-400 group-hover:text-primary mb-1">widgets</span>
+<span class="text-xs text-text-sub-light dark:text-text-sub-dark group-hover:text-primary">功能优先</span>
+</button>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-icons-round text-primary text-sm">storefront</span>
+<h3 class="font-medium text-sm">品牌气质</h3>
+</div>
+
+</div>
+<div class="flex flex-wrap gap-2" id="brandTemperamentTags">
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors">专业 / 可靠</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors">年轻 / 有活力</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors">冷静 / 理性</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors">友好 / 亲和</span>
+<span class="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors">前沿 / 创新</span>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-icons-round text-primary text-sm">palette</span>
+<h3 class="font-medium text-sm">色彩基调</h3>
+</div>
+
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="colorScheme">
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-blue-500 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold">冷色科技风</div>
+<div class="text-[10px] text-gray-400">适合科技、工具类产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-orange-500 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold">暖色亲和风</div>
+<div class="text-[10px] text-gray-400">适合生活、服务类产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-black shadow-sm flex items-center justify-center">
+<div class="w-5 h-5 rounded-full border border-gray-600 bg-gray-900"></div>
+</div>
+<div>
+<div class="text-xs font-bold">黑金/深色高级</div>
+<div class="text-[10px] text-gray-400">适合高端、时尚类产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-slate-600 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold">蓝灰专业风</div>
+<div class="text-[10px] text-gray-400">适合B端、后台系统</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-primary bg-indigo-50 dark:bg-indigo-900/10 cursor-pointer transition-colors relative">
+<div class="absolute top-2 right-2 text-primary">
+<span class="material-icons-round text-base">check</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-pink-400 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold text-primary">马卡龙/粉彩</div>
+<div class="text-[10px] text-text-sub-light dark:text-text-sub-dark">适合女性、年轻化产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-green-500 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold">绿色乡村风</div>
+<div class="text-[10px] text-gray-400">适合环保、健康类产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+<div class="w-10 h-10 rounded-full bg-gray-500 shadow-sm"></div>
+<div>
+<div class="text-xs font-bold">单色灰阶</div>
+<div class="text-[10px] text-gray-400">适合极简、摄影类产品</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors border-dashed">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm text-white">
+<span class="material-icons-round text-lg">add</span>
+</div>
+<div class="flex-1">
+<div class="text-xs font-bold">自定义颜色</div>
+<div class="text-[10px] text-gray-300 flex items-center gap-2">
+<span id="customColorValue">#3B82F6</span>
+<input id="customColorInput" type="color" value="#3B82F6" class="w-6 h-6 rounded cursor-pointer"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark overflow-hidden opacity-75 hover:opacity-100 transition-opacity">
+<div class="px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-800 cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-1 h-5 bg-primary/50 rounded-full"></div>
+<h2 class="font-bold text-lg text-gray-600 dark:text-gray-300">设计规范</h2>
+</div>
+<span id="toggleDesignSpecs" class="material-icons-round text-gray-400 cursor-pointer">keyboard_arrow_down</span>
+</div>
+<div class="px-6 py-4 border-t border-border-light dark:border-border-dark space-y-4" id="designSpecs">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm">统一间距</span>
+<input class="ml-auto w-16 px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-primary focus:border-primary" placeholder="8px" type="text"/>
+</div>
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm">统一圆角</span>
+<input class="ml-auto w-16 px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-primary focus:border-primary" placeholder="8px" type="text"/>
+</div>
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm">统一组件样式</span>
+</div>
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" checked/>
+<span class="text-sm">Auto Layout合理</span>
+</div>
+</div>
+</div>
+</main>
+<footer class="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/95 backdrop-blur-lg border-t border-border-light dark:border-border-dark shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-40">
+<div class="w-full px-20 py-4">
+<div class="flex items-center gap-2 text-xs text-gray-400 mb-2 cursor-pointer hover:text-primary transition-colors">
+<span>实时提示词预览</span>
+<span class="material-icons-round text-sm">keyboard_arrow_down</span>
+</div>
+<div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-4 text-sm leading-relaxed font-mono text-gray-600 dark:text-gray-300 border border-gray-100 dark:border-gray-700 max-h-40 overflow-y-auto custom-scrollbar">
+<div class="space-y-1">
+<p>
+<span class="text-gray-400">设计任务：为</span>
+<span id="previewSystemType" class="text-primary font-medium">微信小程序</span>
+<span class="text-gray-400">(<span id="previewPlatform">Mobile</span>) 设计一套 UI 界面。</span>
+</p>
+<p>
+<span class="text-gray-400">核心功能：</span>
+<span id="previewFeatures" class="text-primary font-medium">无</span>
+<span class="text-gray-400">。</span>
+<span class="text-gray-400 ml-2">自定义功能：</span>
+<span id="previewCustomFeature" class="text-primary font-medium">无</span>
+<span class="text-gray-400">。</span>
+</p>
+<p>
+<span class="text-gray-400">视觉参数：</span>
+</p>
+<ul class="list-disc pl-5 space-y-1 text-xs">
+<li><span class="text-gray-400">视觉风格：</span><span id="previewVisualStyle" class="text-primary">现代极简</span></li>
+<li><span class="text-gray-400">视觉密度：</span><span id="previewDensity" class="text-primary">50</span> <span class="text-gray-300">|</span> <span class="text-gray-400">装饰复杂度：</span><span id="previewComplexity" class="text-primary">30</span></li>
+<li><span class="text-gray-400">情绪倾向：</span><span id="previewMood" class="text-primary">中性/平衡</span> <span id="previewMoodValue" class="text-primary ml-4">%</span></li>
+<li><span class="text-gray-400">配色方案：</span><span id="previewColorScheme" class="text-primary">马卡龙/粉彩</span></li>
+<li><span class="text-gray-400">内容权重：</span><span id="previewContentWeight" class="text-primary">无</span></li>
+<li><span class="text-gray-400">品牌气质：</span><span id="previewBrandTemperament" class="text-primary">无</span></li>
+<li><span class="text-gray-400">设计规范：</span><span id="previewDesignSpecs" class="text-primary">无</span></li>
+</ul>
+<p class="mt-2">
+<span class="text-gray-400">品牌与规范：</span>
+</p>
+<ul class="list-disc pl-5 space-y-1 text-xs">
+<li><span class="text-gray-400">品牌气质：</span><span class="text-primary">便捷、高效</span></li>
+</ul>
+</div>
+</div>
+<button id="generateCopyButton" class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.99]">
+<span class="material-icons-round">auto_awesome</span>
+                生成并复制提示词
+            </button></div>
+</div>
+</footer>
+<div id="notification" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50">
+提示词复制成功!
+</div>
+<script>
+const templateData = {
+    "Web端系统": {
+        systemType: "Web端管理系统",
+        platforms: { web: true, mobile: false, responsive: false },
+        features: ["用户管理", "数据展示", "内容管理", "工单与运维", "搜索与筛选", "操作流程", "设置与配置"]
+    },
+    "移动App": {
+        systemType: "移动端App",
+        platforms: { web: false, mobile: true, responsive: false },
+        features: ["用户管理", "数据展示", "内容管理", "搜索与筛选", "操作流程", "设置与配置"]
+    },
+    "H5小程序/轻应用": {
+        systemType: "微信小程序",
+        platforms: { web: false, mobile: true, responsive: false },
+        features: ["用户管理", "数据展示", "内容管理", "搜索与筛选", "操作流程", "设置与配置", "AI 辅助功能"]
+    },
+    "可视化大屏": {
+        systemType: "数据可视化大屏",
+        platforms: { web: true, mobile: false, responsive: false },
+        features: ["数据展示", "搜索与筛选", "操作流程"]
+    },
+    "设备端/车机/可穿戴": {
+        systemType: "智能设备端",
+        platforms: { web: false, mobile: true, responsive: false },
+        features: ["用户管理", "数据展示", "操作流程", "设置与配置"]
+    },
+    "自定义系统": {
+        systemType: "自定义系统",
+        platforms: { web: false, mobile: false, responsive: true },
+        features: ["用户管理", "数据展示", "内容管理", "工单与运维", "搜索与筛选", "操作流程", "设置与配置", "AI 辅助功能"]
+    }
+};
+
+const templateInput = document.getElementById('templateInput');
+const dropdownBtn = document.getElementById('dropdownBtn');
+const dropdownMenu = document.getElementById('dropdownMenu');
+const dropdownOptions = document.getElementById('dropdownOptions');
+
+function renderDropdownOptions() {
+    dropdownOptions.innerHTML = '';
+    Object.keys(templateData).forEach(key => {
+        const option = document.createElement('div');
+        option.className = 'px-3 py-2 text-sm rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-text-main-light dark:text-text-main-dark transition-colors flex items-center gap-2';
+        option.innerHTML = `<span class="material-icons-round text-sm text-primary">description</span>${key}`;
+        option.addEventListener('click', () => selectTemplate(key));
+        dropdownOptions.appendChild(option);
+    });
+}
+
+function selectTemplate(templateName) {
+    const data = templateData[templateName];
+    if (!data) return;
+
+    templateInput.value = templateName;
+    dropdownMenu.classList.add('hidden');
+
+    document.getElementById('systemTypeInput').value = data.systemType;
+    document.getElementById('previewSystemType').textContent = data.systemType;
+}
+
+function updatePlatformButtons(platforms) {
+    const webBtn = document.getElementById('platformWeb');
+    const mobileBtn = document.getElementById('platformMobile');
+    const responsiveBtn = document.getElementById('platformResponsive');
+
+    const updateButton = (btn, active) => {
+        if (active) {
+            btn.className = 'px-3 py-1 text-xs rounded border border-primary bg-indigo-50 dark:bg-indigo-900/30 text-primary flex items-center gap-1 transition-colors';
+        } else {
+            btn.className = 'px-3 py-1 text-xs rounded border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-sub-light dark:text-text-sub-dark flex items-center gap-1 transition-colors';
+        }
+    };
+
+    updateButton(webBtn, platforms.web);
+    updateButton(mobileBtn, platforms.mobile);
+    updateButton(responsiveBtn, platforms.responsive);
+}
+
+function updateCoreFeatures(features) {
+    const container = document.getElementById('coreFeatures');
+    const allFeatures = container.querySelectorAll('span');
+
+    allFeatures.forEach(feature => {
+        const featureName = feature.getAttribute('data-feature');
+        if (features.includes(featureName)) {
+            feature.className = 'px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-xs rounded-md text-primary border border-indigo-100 dark:border-indigo-900 cursor-pointer transition-colors';
+        } else {
+            feature.className = 'px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors';
+        }
+    });
+}
+
+function toggleDropdown() {
+    dropdownMenu.classList.toggle('hidden');
+}
+
+templateInput.addEventListener('click', toggleDropdown);
+dropdownBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown();
+});
+
+document.addEventListener('click', (e) => {
+    if (!document.getElementById('templateDropdown').contains(e.target)) {
+        dropdownMenu.classList.add('hidden');
+    }
+});
+
+renderDropdownOptions();
+
+const systemTypeInput = document.getElementById('systemTypeInput');
+const previewSystemType = document.getElementById('previewSystemType');
+const previewPlatform = document.getElementById('previewPlatform');
+
+const platformButtons = {
+    web: document.getElementById('platformWeb'),
+    mobile: document.getElementById('platformMobile'),
+    responsive: document.getElementById('platformResponsive')
+};
+
+function selectPlatform(platform) {
+    Object.keys(platformButtons).forEach(key => {
+        const btn = platformButtons[key];
+        if (key === platform) {
+            btn.className = 'px-3 py-1 text-xs rounded border border-primary bg-indigo-50 dark:bg-indigo-900/30 text-primary flex items-center gap-1 transition-colors';
+        } else {
+            btn.className = 'px-3 py-1 text-xs rounded border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800 text-text-sub-light dark:text-text-sub-dark flex items-center gap-1 transition-colors';
+        }
+    });
+    
+    const platformText = {
+        web: 'Web',
+        mobile: 'Mobile',
+        responsive: 'Responsive'
+    };
+    
+    previewPlatform.textContent = platformText[platform] || 'Mobile';
+}
+
+platformButtons.web.addEventListener('click', () => selectPlatform('web'));
+platformButtons.mobile.addEventListener('click', () => selectPlatform('mobile'));
+platformButtons.responsive.addEventListener('click', () => selectPlatform('responsive'));
+
+const coreFeaturesContainer = document.getElementById('coreFeatures');
+const previewFeatures = document.getElementById('previewFeatures');
+
+function toggleFeature(featureElement) {
+    const isSelected = featureElement.classList.contains('bg-indigo-50');
+    
+    if (isSelected) {
+        featureElement.className = 'px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs rounded-md text-gray-600 dark:text-gray-300 border border-transparent hover:border-primary cursor-pointer transition-colors';
+    } else {
+        featureElement.className = 'px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-xs rounded-md text-primary border border-indigo-100 dark:border-indigo-900 cursor-pointer transition-colors';
+    }
+    
+    updatePreviewFeatures();
+}
+
+function updatePreviewFeatures() {
+    const selectedFeatures = Array.from(coreFeaturesContainer.querySelectorAll('.bg-indigo-50')).map(el => el.getAttribute('data-feature'));
+    
+    if (selectedFeatures.length === 0) {
+        previewFeatures.textContent = '无';
+    } else {
+        previewFeatures.textContent = selectedFeatures.join('、');
+    }
+}
+
+coreFeaturesContainer.querySelectorAll('span').forEach(feature => {
+    feature.addEventListener('click', () => toggleFeature(feature));
+});
+
+const customFeatureInput = document.getElementById('customFeatureInput');
+const previewCustomFeature = document.getElementById('previewCustomFeature');
+
+const fileUpload = document.getElementById('fileUpload');
+const uploadBtn = document.getElementById('uploadBtn');
+
+customFeatureInput.addEventListener('input', function() {
+    previewCustomFeature.textContent = this.value || '无';
+});
+
+fileUpload.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // 验证文件类型
+        const allowedTypes = [
+            'image/png',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/pdf'
+        ];
+        
+        if (!allowedTypes.includes(file.type)) {
+            alert('只支持上传 PNG、Word 和 PDF 文件！');
+            return;
+        }
+        
+        // 显示文件名到输入框
+        customFeatureInput.value = file.name;
+        customFeatureInput.style.height = 'auto';
+        customFeatureInput.style.height = Math.min(customFeatureInput.scrollHeight, 120) + 'px';
+        
+        // 更新预览
+        previewCustomFeature.textContent = file.name;
+    }
+});
+
+// 展开/收起功能
+function setupToggleFunctionality() {
+    const toggleElements = [
+        {
+            toggleBtn: document.getElementById('toggleProjectSkeleton'),
+            content: document.getElementById('projectSkeletonContent')
+        },
+        {
+            toggleBtn: document.getElementById('toggleVisualSoul'),
+            content: document.getElementById('visualSoulContent')
+        },
+        {
+            toggleBtn: document.getElementById('toggleDesignSpecs'),
+            content: document.getElementById('designSpecs')
+        }
+    ];
+    
+    toggleElements.forEach(({ toggleBtn, content }) => {
+        if (toggleBtn && content) {
+            toggleBtn.addEventListener('click', () => {
+                const isExpanded = content.style.display !== 'none';
+                
+                if (isExpanded) {
+                    content.style.display = 'none';
+                    toggleBtn.textContent = 'keyboard_arrow_down';
+                } else {
+                    content.style.display = 'block';
+                    toggleBtn.textContent = 'keyboard_arrow_up';
+                }
+            });
+        }
+    });
+}
+
+// 初始化展开/收起功能
+setupToggleFunctionality();
+
+
+
+const visualStyleCards = document.querySelectorAll('#visualStyle .grid > div');
+const previewVisualStyle = document.getElementById('previewVisualStyle');
+
+function selectVisualStyle(card) {
+    visualStyleCards.forEach(c => {
+        c.classList.remove('ring-2', 'ring-primary', 'ring-offset-2', 'dark:ring-offset-gray-900');
+        const checkmark = c.querySelector('.absolute.top-1.right-1');
+        if (checkmark) {
+            checkmark.remove();
+        }
+    });
+    
+    card.classList.add('ring-2', 'ring-primary', 'ring-offset-2', 'dark:ring-offset-gray-900');
+    
+    if (!card.querySelector('.absolute.top-1.right-1')) {
+        const checkmark = document.createElement('div');
+        checkmark.className = 'absolute top-1 right-1 bg-primary text-white rounded-full p-0.5';
+        checkmark.innerHTML = '<span class="material-icons-round text-xs block">check</span>';
+        card.appendChild(checkmark);
+    }
+    
+    const styleName = card.querySelector('.text-white.text-xs.font-medium').textContent;
+    previewVisualStyle.textContent = styleName;
+}
+
+visualStyleCards.forEach(card => {
+    card.addEventListener('click', () => selectVisualStyle(card));
+});
+
+const densitySlider = document.getElementById('densitySlider');
+const densityValue = document.getElementById('densityValue');
+const previewDensity = document.getElementById('previewDensity');
+
+const complexitySlider = document.getElementById('complexitySlider');
+const complexityValue = document.getElementById('complexityValue');
+const previewComplexity = document.getElementById('previewComplexity');
+
+const moodSlider = document.getElementById('moodSlider');
+const moodValue = document.getElementById('moodValue');
+const previewMood = document.getElementById('previewMood');
+const previewMoodValue = document.getElementById('previewMoodValue');
+
+function getMoodText(value) {
+    if (value < 20) return '冷静/理性';
+    if (value < 40) return '简约/现代';
+    if (value < 60) return '中性/平衡';
+    if (value < 80) return '温暖/活力';
+    return '热情/动感';
+}
+
+densitySlider.addEventListener('input', function() {
+    const value = this.value;
+    densityValue.textContent = value + '%';
+    previewDensity.textContent = value;
+});
+
+complexitySlider.addEventListener('input', function() {
+    const value = this.value;
+    complexityValue.textContent = value + '%';
+    previewComplexity.textContent = value;
+});
+
+moodSlider.addEventListener('input', function() {
+    const value = this.value;
+    moodValue.textContent = value + '%';
+    previewMood.textContent = getMoodText(value);
+    previewMoodValue.textContent = value + '%';
+});
+
+const contentWeightButtons = document.querySelectorAll('#contentWeightButtons button');
+const previewContentWeight = document.getElementById('previewContentWeight');
+
+function selectContentWeight(button) {
+    contentWeightButtons.forEach(btn => {
+        btn.className = 'flex flex-col items-center justify-center p-3 rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-all group';
+    });
+    
+    button.className = 'flex flex-col items-center justify-center p-3 rounded-lg border border-primary bg-indigo-50 dark:bg-indigo-900/30 text-primary transition-all group';
+    
+    const weightText = button.querySelector('span:last-child').textContent;
+    previewContentWeight.textContent = weightText;
+}
+
+contentWeightButtons.forEach(button => {
+    button.addEventListener('click', () => selectContentWeight(button));
+});
+
+const brandTemperamentTags = document.querySelectorAll('#brandTemperamentTags span');
+const previewBrandTemperament = document.getElementById('previewBrandTemperament');
+const selectedTemperaments = new Set();
+
+brandTemperamentTags.forEach(tag => {
+    tag.addEventListener('click', function() {
+        const temperament = this.textContent;
+        
+        if (this.classList.contains('border-primary')) {
+            this.classList.remove('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/30', 'text-primary');
+            selectedTemperaments.delete(temperament);
+        } else {
+            this.classList.add('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/30', 'text-primary');
+            selectedTemperaments.add(temperament);
+        }
+        
+        updateBrandTemperamentPreview();
+    });
+});
+
+function updateBrandTemperamentPreview() {
+    if (selectedTemperaments.size === 0) {
+        previewBrandTemperament.textContent = '无';
+    } else {
+        previewBrandTemperament.textContent = Array.from(selectedTemperaments).join('、');
+    }
+}
+
+const colorSchemeItems = document.querySelectorAll('#colorScheme > div');
+const previewColorScheme = document.getElementById('previewColorScheme');
+
+colorSchemeItems.forEach(item => {
+    item.addEventListener('click', function() {
+        // 取消所有其他选项的选中状态
+        colorSchemeItems.forEach(otherItem => {
+            if (otherItem !== this) {
+                otherItem.classList.remove('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+                const checkmark = otherItem.querySelector('.absolute.top-2.right-2');
+                if (checkmark) {
+                    checkmark.remove();
+                }
+            }
+        });
+        
+        // 切换当前选项的选中状态
+        if (this.classList.contains('border-primary')) {
+            this.classList.remove('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+            const checkmark = this.querySelector('.absolute.top-2.right-2');
+            if (checkmark) {
+                checkmark.remove();
+            }
+            previewColorScheme.textContent = '无';
+        } else {
+            this.classList.add('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+            if (!this.querySelector('.absolute.top-2.right-2')) {
+                const checkmark = document.createElement('div');
+                checkmark.className = 'absolute top-2 right-2 text-primary';
+                checkmark.innerHTML = '<span class="material-icons-round text-base">check</span>';
+                this.appendChild(checkmark);
+            }
+            
+            // 更新预览
+            if (this.classList.contains('border-dashed')) {
+                const colorValue = customColorInput.value;
+                previewColorScheme.textContent = '自定义颜色 (' + colorValue + ')';
+            } else {
+                const colorSchemeText = this.querySelector('.text-xs.font-bold').textContent;
+                previewColorScheme.textContent = colorSchemeText;
+            }
+        }
+    });
+});
+
+const customColorInput = document.getElementById('customColorInput');
+const customColorValue = document.getElementById('customColorValue');
+const customColorItem = document.querySelector('#colorScheme > div.border-dashed');
+
+customColorInput.addEventListener('input', function() {
+    const colorValue = this.value;
+    customColorValue.textContent = colorValue;
+    
+    // 更新自定义颜色项的背景色
+    const colorCircle = customColorItem.querySelector('.w-10.h-10');
+    if (colorCircle) {
+        colorCircle.style.backgroundColor = colorValue;
+    }
+    
+    // 如果自定义颜色项被选中，更新预览
+    if (customColorItem.classList.contains('border-primary')) {
+        previewColorScheme.textContent = '自定义颜色 (' + colorValue + ')';
+    }
+});
+
+customColorItem.addEventListener('click', function() {
+    // 取消所有其他选项的选中状态
+    colorSchemeItems.forEach(otherItem => {
+        if (otherItem !== this) {
+            otherItem.classList.remove('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+            const checkmark = otherItem.querySelector('.absolute.top-2.right-2');
+            if (checkmark) {
+                checkmark.remove();
+            }
+        }
+    });
+    
+    // 切换当前选项的选中状态
+    if (this.classList.contains('border-primary')) {
+        this.classList.remove('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+        const checkmark = this.querySelector('.absolute.top-2.right-2');
+        if (checkmark) {
+            checkmark.remove();
+        }
+        previewColorScheme.textContent = '无';
+    } else {
+        this.classList.add('border-primary', 'bg-indigo-50', 'dark:bg-indigo-900/10');
+        if (!this.querySelector('.absolute.top-2.right-2')) {
+            const checkmark = document.createElement('div');
+            checkmark.className = 'absolute top-2 right-2 text-primary';
+            checkmark.innerHTML = '<span class="material-icons-round text-base">check</span>';
+            this.appendChild(checkmark);
+        }
+        
+        const colorValue = customColorInput.value;
+        previewColorScheme.textContent = '自定义颜色 (' + colorValue + ')';
+    }
+});
+
+const designSpecsContainer = document.getElementById('designSpecs');
+const designSpecCheckboxes = designSpecsContainer.querySelectorAll('input[type="checkbox"]');
+const designSpecInputs = designSpecsContainer.querySelectorAll('input[type="text"]');
+const previewDesignSpecs = document.getElementById('previewDesignSpecs');
+
+function updateDesignSpecsPreview() {
+    const specs = [];
+    
+    designSpecCheckboxes.forEach((checkbox, index) => {
+        if (checkbox.checked) {
+            const specText = checkbox.nextElementSibling.textContent;
+            const input = checkbox.parentElement.querySelector('input[type="text"]');
+            if (input && input.value.trim()) {
+                specs.push(specText + ' (' + input.value.trim() + ')');
+            } else {
+                specs.push(specText);
+            }
+        }
+    });
+    
+    if (specs.length === 0) {
+        previewDesignSpecs.textContent = '无';
+    } else {
+        previewDesignSpecs.textContent = specs.join('、');
+    }
+}
+
+designSpecCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', updateDesignSpecsPreview);
+});
+
+designSpecInputs.forEach(input => {
+    input.addEventListener('input', updateDesignSpecsPreview);
+});
+
+// 初始化预览
+updateDesignSpecsPreview();
+
+systemTypeInput.addEventListener('input', function() {
+    previewSystemType.textContent = this.value || '微信小程序';
+});
+
+const generateCopyButton = document.getElementById('generateCopyButton');
+const notification = document.getElementById('notification');
+const promptPreview = document.querySelector('.custom-scrollbar');
+
+generateCopyButton.addEventListener('click', function() {
+    // 获取提示词内容
+    const promptText = promptPreview.textContent;
+    
+    // 复制到剪贴板
+    navigator.clipboard.writeText(promptText).then(function() {
+        // 按钮变绿+打勾动画
+        const originalHTML = generateCopyButton.innerHTML;
+        const originalClass = generateCopyButton.className;
+        
+        // 改变按钮样式和内容
+        generateCopyButton.className = 'w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.99]';
+        generateCopyButton.innerHTML = '<span class="material-icons-round">check_circle</span> 复制成功';
+        
+        // 显示通知
+        notification.classList.remove('opacity-0');
+        notification.classList.add('opacity-100');
+        
+        // 2秒后恢复按钮原状
+        setTimeout(function() {
+            generateCopyButton.className = originalClass;
+            generateCopyButton.innerHTML = originalHTML;
+            
+            // 隐藏通知
+            notification.classList.remove('opacity-100');
+            notification.classList.add('opacity-0');
+        }, 2000);
+        
+    }).catch(function(err) {
+        console.error('复制失败:', err);
+        alert('复制失败，请手动复制！');
+    });
+});
+</script>
+</body></html>
